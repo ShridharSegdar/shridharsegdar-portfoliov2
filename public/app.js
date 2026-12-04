@@ -2,6 +2,120 @@
   const $ = (s, root=document) => root.querySelector(s);
   const $$ = (s, root=document) => [...root.querySelectorAll(s)];
 
+  // True 3D hero network, with the CSS artwork retained as a graceful fallback.
+  const heroCanvas = $('#heroCanvas');
+  if (heroCanvas && window.THREE && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    try {
+      const THREE = window.THREE;
+      const renderer = new THREE.WebGLRenderer({canvas:heroCanvas, alpha:true, antialias:true, powerPreference:'low-power'});
+      renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5));
+      renderer.setClearColor(0x000000, 0);
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
+      camera.position.set(0, 0, 8.5);
+      const rig = new THREE.Group();
+      scene.add(rig);
+
+      const shell = new THREE.Mesh(
+        new THREE.IcosahedronGeometry(1.48, 2),
+        new THREE.MeshBasicMaterial({color:0x8cbaff, wireframe:true, transparent:true, opacity:.28})
+      );
+      rig.add(shell);
+      const innerShell = new THREE.Mesh(
+        new THREE.IcosahedronGeometry(1.02, 1),
+        new THREE.MeshBasicMaterial({color:0x77e4ec, wireframe:true, transparent:true, opacity:.22})
+      );
+      innerShell.rotation.set(.3,.2,.1);
+      rig.add(innerShell);
+
+      const glow = new THREE.Mesh(
+        new THREE.SphereGeometry(.72, 32, 24),
+        new THREE.MeshBasicMaterial({color:0x557bdb, transparent:true, opacity:.13})
+      );
+      rig.add(glow);
+
+      // Fibonacci sphere gives a balanced constellation of connected system nodes.
+      const nodePositions = [];
+      const count = 34;
+      const golden = Math.PI * (3 - Math.sqrt(5));
+      for (let i=0;i<count;i++) {
+        const y = 1 - (i / (count - 1)) * 2;
+        const radius = Math.sqrt(1 - y*y);
+        const theta = golden * i;
+        const pos = new THREE.Vector3(Math.cos(theta)*radius*1.82, y*1.82, Math.sin(theta)*radius*1.82);
+        nodePositions.push(pos);
+        const node = new THREE.Mesh(
+          new THREE.SphereGeometry(i % 6 === 0 ? .055 : .031, 10, 8),
+          new THREE.MeshBasicMaterial({color:i % 4 === 0 ? 0x8fe8ee : 0x9bb9ff})
+        );
+        node.position.copy(pos);
+        rig.add(node);
+      }
+      const connectionPoints = [];
+      for (let i=0;i<nodePositions.length;i++) {
+        const neighbours = nodePositions.map((p,j)=>({j,d:nodePositions[i].distanceTo(p)})).filter(v=>v.j!==i && v.d<.88);
+        neighbours.forEach(v => { if(v.j>i){ connectionPoints.push(...nodePositions[i].toArray(),...nodePositions[v.j].toArray()); } });
+      }
+      const connectionGeometry = new THREE.BufferGeometry();
+      connectionGeometry.setAttribute('position',new THREE.Float32BufferAttribute(connectionPoints,3));
+      const connections = new THREE.LineSegments(connectionGeometry,new THREE.LineBasicMaterial({color:0x70cde5,transparent:true,opacity:.24}));
+      rig.add(connections);
+
+      const orbitA = new THREE.Mesh(new THREE.TorusGeometry(2.17,.003,4,160),new THREE.MeshBasicMaterial({color:0x86aaff,transparent:true,opacity:.34}));
+      orbitA.rotation.set(1.12,.3,.2);
+      rig.add(orbitA);
+      const orbitB = new THREE.Mesh(new THREE.TorusGeometry(2.37,.002,4,160),new THREE.MeshBasicMaterial({color:0x78e0e7,transparent:true,opacity:.22}));
+      orbitB.rotation.set(.5,1.1,.9);
+      rig.add(orbitB);
+
+      const particlePositions = [];
+      for(let i=0;i<170;i++){
+        particlePositions.push((Math.random()-.5)*6.5,(Math.random()-.5)*5.5,(Math.random()-.5)*4.5);
+      }
+      const particleGeometry = new THREE.BufferGeometry();
+      particleGeometry.setAttribute('position',new THREE.Float32BufferAttribute(particlePositions,3));
+      const particles = new THREE.Points(particleGeometry,new THREE.PointsMaterial({color:0x9bc9ff,size:.018,transparent:true,opacity:.55}));
+      scene.add(particles);
+
+      const resize = () => {
+        const width = heroCanvas.clientWidth || 500;
+        const height = heroCanvas.clientHeight || 500;
+        renderer.setSize(width,height,false);
+        camera.aspect = width/height;
+        camera.updateProjectionMatrix();
+      };
+      resize();
+      addEventListener('resize',resize,{passive:true});
+      let pointerX=0, pointerY=0, targetX=0, targetY=0;
+      const artArea = $('.hero');
+      artArea.addEventListener('pointermove',e=>{
+        const r=artArea.getBoundingClientRect();
+        targetX=((e.clientX-r.left)/r.width-.5)*.48;
+        targetY=((e.clientY-r.top)/r.height-.5)*.34;
+      });
+      artArea.addEventListener('pointerleave',()=>{targetX=0;targetY=0;});
+      const clock = new THREE.Clock();
+      let frameId;
+      const animate = () => {
+        frameId=requestAnimationFrame(animate);
+        const t=clock.getElapsedTime();
+        pointerX+=(targetX-pointerX)*.035;
+        pointerY+=(targetY-pointerY)*.035;
+        rig.rotation.y=.12 + t*.075 + pointerX;
+        rig.rotation.x=Math.sin(t*.22)*.08 + pointerY;
+        rig.rotation.z=Math.sin(t*.17)*.035;
+        particles.rotation.y=-t*.012;
+        orbitA.rotation.z=t*.035;
+        orbitB.rotation.x=.5+Math.sin(t*.12)*.08;
+        renderer.render(scene,camera);
+      };
+      animate();
+      document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(frameId);}else{animate();}});
+    } catch(error) {
+      console.warn('3D hero fallback active:',error);
+    }
+  }
+
   // Scroll progress and mobile navigation
   const progress = $('#progress');
   const nav = $('.desktop-nav');

@@ -11,6 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="stylesheet" href="/theme.css">
 </head>
 <body>
@@ -37,7 +38,8 @@
         <div class="hero-footnote"><span class="mono">SCROLL TO EXPLORE</span><span class="scroll-line"></span><span class="mono">01 / 06</span></div>
       </div>
       <div class="hero-art" aria-label="Abstract interactive network visualisation">
-        <div class="art-orbit orbit-a"></div><div class="art-orbit orbit-b"></div><div class="art-orbit orbit-c"></div>
+        <canvas id="heroCanvas" aria-hidden="true"></canvas>
+      <div class="art-orbit orbit-a"></div><div class="art-orbit orbit-b"></div><div class="art-orbit orbit-c"></div>
         <div class="art-core"><div class="core-inner"><span class="core-glyph">✳</span><span class="core-label">INTELLIGENCE<br>IN MOTION</span></div></div>
         <div class="art-ring ring-one"></div><div class="art-ring ring-two"></div>
         <div class="node node-ai"><i>✦</i><span>AI AGENTS</span></div>
@@ -81,7 +83,7 @@
           </div>
         </article>
         <article class="timeline-item">
-          <div class="timeline-date"><span class="timeline-dot"></span><span>JUL 2024 — JUL 2025</span></div>
+          <div class="timeline-date"><span class="timeline-dot"></span><span>JUL 2023 — JUL 2025</span></div>
           <div class="timeline-card">
             <div class="role-top"><div><p class="role-label">PREVIOUS ROLE</p><h3>Junior Executive</h3><p class="company">Odyssey Technologies <span>·</span> Application Support &amp; Operations</p></div><span class="role-index">02</span></div>
             <p class="role-summary">Application and technical support across enterprise platforms, coordinating investigations and delivery follow-through.</p>
@@ -123,7 +125,7 @@
       <div class="metric-grid">
         <div class="metric"><span class="metric-index">01 / CUSTOMER SCALE</span><b class="count" data-value="8000" data-suffix="+">0</b><p>Customers in supported application environments</p></div>
         <div class="metric"><span class="metric-index">02 / TRANSACTION CONTEXT</span><b><small>₹</small><span class="count" data-value="1000" data-suffix=" Cr+">0</span></b><p>Daily payment transaction environment</p></div>
-        <div class="metric"><span class="metric-index">03 / CLIENT DELIVERY</span><b class="count" data-value="30" data-suffix="*">0</b><p>Client environments supported <small>*Across a range of 20–30</small></p></div>
+        <div class="metric"><span class="metric-index">03 / CLIENT DELIVERY</span><b>20–30</b><p>Client environments supported</p></div>
         <div class="metric"><span class="metric-index">04 / MIGRATION</span><b class="count" data-value="95" data-suffix="%">0</b><p>Migration efficiency contribution</p></div>
         <div class="metric"><span class="metric-index">05 / RELEASE TRACKING</span><b class="count" data-value="25" data-suffix="%">0</b><p>Improvement in release tracking efficiency <small>20–25% reported range</small></p></div>
         <div class="metric"><span class="metric-index">06 / REPORTING</span><b class="count" data-value="15" data-suffix="%">0</b><p>Reduction in manual reporting efforts <small>10–15% reported range</small></p></div>
@@ -163,6 +165,7 @@
   <footer class="footer"><a class="brand" href="#home"><span class="brand-mark">S<span>S</span></span><span class="brand-name">SHRIDHAR<br><i>SEGDAR</i></span></a><span>DESIGNED AROUND SYSTEMS THINKING.</span><a href="#home">BACK TO TOP ↑</a><small>© 2026 SHRIDHAR SEGDAR</small></footer>
 
   <div class="modal" id="projectModal" aria-hidden="true"><div class="modal-backdrop" data-close></div><div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><button class="modal-close" data-close aria-label="Close project details">×</button><span class="mono modal-kicker" id="modalKicker">PROJECT OVERVIEW</span><h2 id="modalTitle"></h2><p id="modalIntro"></p><div class="modal-details" id="modalDetails"></div><div class="modal-stack" id="modalStack"></div><p class="modal-footnote">This is a documented project overview. No public demo link is listed because a verified public project URL was not supplied.</p></div></div>
+  <script src="/vendor/three.min.js"></script>
   <script src="/app.js" defer></script>
 </body>
 </html>
